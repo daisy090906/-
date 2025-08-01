@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>武月日记</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <script>
+        // 配置Tailwind自定义颜色
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        love: {
+                            light: '#FFC0CB',
+                            DEFAULT: '#FF69B4',
+                            dark: '#DB7093'
+                        }
+                    },
+                    fontFamily: {
+                        love: ['"Dancing Script"', 'cursive', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .text-shadow {
+                text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+            }
+            .animate-float {
+                animation: float 6s ease-in-out infinite;
+            }
+            .gradient-bg {
+                background: linear-gradient(135deg, #FFB6C1 0%, #FF69B4 50%, #DB7093 100%);
+            }
+            .emoji-animation {
+                animation: bounce 3s ease-in-out infinite;
+            }
+            .gift-box {
+                perspective: 1000px;
+            }
+            .gift-box-inner {
+                transition: transform 0.6s;
+                transform-style: preserve-3d;
+            }
+            .gift-box.open .gift-box-inner {
+                transform: rotateY(180deg);
+            }
+            .gift-box-front, .gift-box-back {
+                backface-visibility: hidden;
+                position: absolute;
+                width: 100%;
+                height: 100%;
+            }
+            .gift-box-back {
+                transform: rotateY(180deg);
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+            }
+            .photo-frame {
+                position: relative;
+                padding: 5px;
+                background-color: white;
+                box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+                transform: rotate(-2deg);
+                transition: all 0.3s ease;
+            }
+            .photo-frame:hover {
+                transform: rotate(0deg) scale(1.05);
+            }
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(5deg); }
+            100% { transform: translateY(0px) rotate(0deg); }
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .heart {
+            position: absolute;
+            color: #FF69B4;
+            opacity: 0.7;
+            animation: float 8s infinite ease-in-out, fade 8s infinite ease-in-out;
+        }
+
+        @keyframes fade {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 0.8; }
+        }
+
+        .message-card {
+            transition: all 0.3s ease;
+        }
+        
+        .message-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;700&display=swap" rel="stylesheet">
+</head>
+<body class="gradient-bg min-h-screen flex flex flex-col items-center justify-between overflow-x-hidden relative">
+    <!-- 爱心元素将通过JS动态生成 -->
+    
+    <!-- 顶部标题 -->
+    <header class="w-full text-center py-8 mt-4">
+        <h1 class="text-[clamp(2.5rem,8vw,5rem)] font-love font-bold text-white text-shadow transform transition-all duration-300 hover:scale-105 flex items-center justify-center gap-4">
+            <span class="emoji-animation"><i class="fa fa-heart"></i></span>
+            武月日记
+            <span class="emoji-animation"><i class="fa fa-smile-o"></i></span>
+        </h1>
+    </header>
+
+    <!-- 中间内容区 -->
+    <main class="flex-grow flex flex-col items-center justify-center w-full max-w-3xl px-4 py-8 space-y-8">
+        <!-- 计时器部分 -->
+        <div class="bg-white/30 backdrop-blur-md rounded-2xl p-8 shadow-xl border border-white/50 w-full text-center transform transition-all duration-500 hover:shadow-2xl">
+            <h2 class="text-[clamp(1.5rem,5vw,2.5rem)] font-love text-white mb-6 text-shadow">我们已经一起走过</h2>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-8">
+                <div class="bg-white/40 rounded-xl p-4 transform transition-all duration-300 hover:scale-105">
+                    <div id="days" class="text-[clamp(1.8rem,6vw,3rem)] font-bold text-white"></div>
+                    <div class="text-white font-love text-lg">天</div>
+                </div>
+                <div class="bg-white/40 rounded-xl p-4 transform transition-all duration-300 hover:scale-105">
+                    <div id="hours" class="text-[clamp(1.8rem,6vw,3rem)] font-bold text-white"></div>
+                    <div class="text-white font-love text-lg">时</div>
+                </div>
+                <div class="bg-white/40 rounded-xl p-4 transform transition-all duration-300 hover:scale-105">
+                    <div id="minutes" class="text-[clamp(1.8rem,6vw,3rem)] font-bold text-white"></div>
+                    <div class="text-white font-love text-lg">分</div>
+                </div>
+                <div class="bg-white/40 rounded-xl p-4 transform transition-all duration-300 hover:scale-105">
+                    <div id="seconds" class="text-[clamp(1.8rem,6vw,3rem)] font-bold text-white"></div>
+                    <div class="text-white font-love text-lg">秒</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 留言板块 -->
+        <div class="bg-white/30 backdrop-blur-md rounded-2xl p-6 md:p-8 shadow-xl border border-white/50 w-full transform transition-all duration-500 hover:shadow-2xl">
+            <h2 class="text-[clamp(1.5rem,5vw,2.5rem)] font-love text-white mb-6 text-shadow text-center">爱的留言</h2>
+            
+            <!-- 留言输入区 -->
+            <div class="mb-8">
+                <textarea 
+                    id="messageInput" 
+                    placeholder="写下想对彼此说的话..." 
+                    class="w-full p-4 rounded-xl bg-white/60 border border-white/50 focus:outline-none focus:ring-2 focus:ring-love resize-none transition-all"
+                    rows="3"
+                ></textarea>
+                <div class="flex justify-end mt-3">
+                    <button 
+                        id="saveMessage" 
+                        class="bg-love hover:bg-love-dark text-white px-6 py-2 rounded-full font-love text-lg transition-all transform hover:scale-105 flex items-center gap-2"
+                    >
+                        <i class="fa fa-heart"></i> 保存留言
+                    </button>
+                </div>
+            </div>
+            
+            <!-- 留言列表 -->
+            <div>
+                <h3 class="text-white font-love text-xl mb-4 border-b border-white/30 pb-2">过往留言</h3>
+                <div id="messageList" class="space-y-4 max-h-64 overflow-y-auto pr-2">
+                    <!-- 留言将通过JS动态添加 -->
+                    <div class="text-white/70 text-center italic" id="noMessages">
+                        还没有留言，写下第一条吧~
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 礼物盒游戏区 -->
+        <div class="w-full text-center">
+            <h2 class="text-[clamp(1.5rem,5vw,2.5rem)] font-love text-white mb-6 text-shadow">惊喜小礼物</h2>
+            <div class="flex justify-center">
+                <div class="gift-box cursor-pointer w-48 h-48 md:w-64 md:h-64 relative mx-auto" id="giftBox">
+                    <div class="gift-box-inner relative w-full h-full">
+                        <!-- 礼物盒正面 -->
+                        <div class="gift-box-front bg-love rounded-lg border-4 border-love-dark flex flex-col items-center justify-center">
+                            <div class="w-20 h-4 bg-pink-800 rounded absolute top-1/2 -translate-y-1/2"></div>
+                            <div class="w-4 h-20 bg-pink-800 rounded absolute top-1/2 -translate-y-1/2"></div>
+                            <div class="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 w-10 h-10 bg-yellow-400 rounded-full flex items-center justify-center animate-pulse">
+                                <i class="fa fa-gift text-pink-800"></i>
+                            </div>
+                            <p class="absolute bottom-4 text-white font-love text-lg">点击拆开</p>
+                        </div>
+                        <!-- 礼物盒背面 (打开后显示) -->
+                        <div class="gift-box-back bg-white/70 rounded-lg border-4 border-love-dark p-4">
+                            <div class="photo-frame mb-4 w-36 h-36 md:w-48 md:h-48">
+                                <img id="memoryPhoto" src="https://s21.ax1x.com/2025/08/01/pVNGy1e.md.jpg" alt="我们的合影" class="w-full h-full object-cover">
+                            </div>
+                            <p id="giftMessage" class="font-love text-love-dark text-xl md:text-2xl text-center px-2"></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <p class="text-white font-love mt-4">每天都有小惊喜等着你哦~</p>
+        </div>
+    </main>
+
+    <!-- 底部页脚 -->
+    <footer class="w-full text-center py-6 mb-4">
+        <p class="text-white text-lg md:text-xl font-love text-shadow">
+            我们的故事始于2024年5月6日。
+        </p>
+    </footer>
+
+    <script>
+        // 计算从2024年5月6日到现在的时间差
+        function updateTimer() {
+            const startDate = new Date(2024, 4, 6, 0, 0, 0); // 月份从0开始，所以5月是4
+            const now = new Date();
+            const diff = now - startDate;
+
+            // 计算天、时、分、秒
+            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+
+            // 更新DOM
+            document.getElementById('days').textContent = days;
+            document.getElementById('hours').textContent = hours.toString().padStart(2, '0');
+            document.getElementById('minutes').textContent = minutes.toString().padStart(2, '0');
+            document.getElementById('seconds').textContent = seconds.toString().padStart(2, '0');
+        }
+
+        // 初始更新并每秒更新一次
+        updateTimer();
+        setInterval(updateTimer, 1000);
+
+        // 创建飘动的爱心
+        function createHearts() {
+            const numHearts = 15;
+            const container = document.body;
+
+            for (let i = 0; i < numHearts; i++) {
+                const heart = document.createElement('div');
+                heart.classList.add('heart');
+                heart.innerHTML = '<i class="fa fa-heart"></i>';
+                
+                // 随机大小
+                const size = Math.random() * 24 + 12;
+                heart.style.fontSize = `${size}px`;
+                
+                // 随机位置
+                const startPosX = Math.random() * window.innerWidth;
+                const startPosY = Math.random() * window.innerHeight;
+                heart.style.left = `${startPosX}px`;
+                heart.style.top = `${startPosY}px`;
+                
+                // 随机动画延迟和持续时间
+                const delay = Math.random() * 10;
+                const duration = Math.random() * 10 + 10;
+                heart.style.animationDelay = `${delay}s`;
+                heart.style.animationDuration = `${duration}s`;
+                
+                // 随机旋转
+                const rotation = Math.random() * 360;
+                heart.style.transform = `rotate(${rotation}deg)`;
+                
+                container.appendChild(heart);
+            }
+        }
+
+        // 留言功能
+        function initMessages() {
+            const messageInput = document.getElementById('messageInput');
+            const saveButton = document.getElementById('saveMessage');
+            const messageList = document.getElementById('messageList');
+            const noMessages = document.getElementById('noMessages');
+            
+            // 从本地存储加载留言
+            function loadMessages() {
+                const messages = JSON.parse(localStorage.getItem('loveMessages') || '[]');
+                messageList.innerHTML = '';
+                
+                if (messages.length === 0) {
+                    messageList.appendChild(noMessages);
+                    return;
+                }
+                
+                // 显示留言（最新的在前面）
+                messages.reverse().forEach(msg => {
+                    const messageCard = document.createElement('div');
+                    messageCard.className = 'message-card bg-white/50 rounded-xl p-4 border border-white/30';
+                    
+                    const date = new Date(msg.timestamp);
+                    const formattedDate = `${date.getFullYear()}-${(date.getMonth()+1).toString().padStart(2, '0')}-${date.getDate().toString().padStart(2, '0')} ${date.getHours().toString().padStart(2, '0')}:${date.getMinutes().toString().padStart(2, '0')}`;
+                    
+                    messageCard.innerHTML = `
+                        <div class="flex justify-between items-start mb-2">
+                            <span class="text-love-dark font-love text-sm">${formattedDate}</span>
+                            <button class="delete-message text-love/70 hover:text-love-dark transition-colors" data-id="${msg.id}">
+                                <i class="fa fa-trash-o"></i>
+                            </button>
+                        </div>
+                        <p class="text-gray-800">${msg.content}</p>
+                    `;
+                    
+                    messageList.appendChild(messageCard);
+                });
+                
+                // 添加删除功能
+                document.querySelectorAll('.delete-message').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const id = this.getAttribute('data-id');
+                        deleteMessage(id);
+                    });
+                });
+            }
+            
+            // 保存新留言
+            function saveMessage() {
+                const content = messageInput.value.trim();
+                if (!content) return;
+                
+                const messages = JSON.parse(localStorage.getItem('loveMessages') || '[]');
+                const newMessage = {
+                    id: Date.now().toString(),
+                    content: content,
+                    timestamp: new Date().toISOString()
+                };
+                
+                messages.push(newMessage);
+                localStorage.setItem('loveMessages', JSON.stringify(messages));
+                
+                // 清空输入框并重新加载留言列表
+                messageInput.value = '';
+                loadMessages();
+            }
+            
+            // 删除留言
+            function deleteMessage(id) {
+                let messages = JSON.parse(localStorage.getItem('loveMessages') || '[]');
+                messages = messages.filter(msg => msg.id !== id);
+                localStorage.setItem('loveMessages', JSON.stringify(messages));
+                loadMessages();
+            }
+            
+            // 事件监听
+            saveButton.addEventListener('click', saveMessage);
+            
+            // 按Enter键保存（同时按下Shift可换行）
+            messageInput.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    saveMessage();
+                }
+            });
+            
+            // 初始加载
+            loadMessages();
+        }
+
+        // 礼物盒游戏功能
+        function initGiftBox() {
+            const giftBox = document.getElementById('giftBox');
+            const giftMessage = document.getElementById('giftMessage');
+            const memoryPhoto = document.getElementById('memoryPhoto');
+            const messages = [
+                "今天也爱你哟~",
+                "今天也要好好加油丫！",
+                "今天也美美哒",
+                "相信自己，最棒！",
+                "mua~"
+            ];
+            // 使用你提供的照片链接
+            const photos = [
+                "https://s21.ax1x.com/2025/08/01/pVNGy1e.md.jpg",
+                "https://s21.ax1x.com/2025/08/01/pVNGspD.md.jpg",
+                "https://s21.ax1x.com/2025/08/01/pVNGDfO.md.jpg",
+                "https://s21.ax1x.com/2025/08/01/pVNGBtK.md.jpg",
+                "https://s21.ax1x.com/2025/08/01/pVNG0k6.md.jpg"
+            ];
+            let isOpen = false;
+            
+            // 点击礼物盒
+            giftBox.addEventListener('click', function() {
+                if (!isOpen) {
+                    // 随机选择一条消息和一张照片
+                    const randomMsgIndex = Math.floor(Math.random() * messages.length);
+                    const randomPhotoIndex = Math.floor(Math.random() * photos.length);
+                    
+                    giftMessage.textContent = messages[randomMsgIndex];
+                    memoryPhoto.src = photos[randomPhotoIndex];
+                    memoryPhoto.alt = "我们的合影";
+                    
+                    giftBox.classList.add('open');
+                } else {
+                    // 关闭盒子
+                    giftBox.classList.remove('open');
+                }
+                isOpen = !isOpen;
+            });
+        }
+
+        // 页面加载完成后初始化
+        window.addEventListener('load', () => {
+            createHearts();
+            initMessages();
+            initGiftBox();
+        });
+    </script>
+</body>
+</html>
+    
